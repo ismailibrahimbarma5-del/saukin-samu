@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalMed - Area Market & Pharmacy Hub</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans flex flex-col min-h-screen">
+
+    <!-- Header / Navbar -->
+    <header class="bg-white shadow sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('home')">
+                <i class="fa-solid fa-pills text-emerald-600 text-2xl"></i>
+                <span class="text-xl font-bold tracking-wide text-emerald-700">LocalMed</span>
+            </div>
+            
+            <!-- Location Picker -->
+            <div class="hidden md:flex items-center space-x-2 bg-gray-100 px-3 py-1.5 rounded-full text-sm">
+                <i class="fa-solid fa-location-dot text-red-500"></i>
+                <select id="areaSelector" onchange="filterByArea()" class="bg-transparent focus:outline-none cursor-pointer">
+                    <option value="All">All Areas</option>
+                    <option value="Downtown">Downtown</option>
+                    <option value="Uptown">Uptown</option>
+                    <option value="Westside">Westside</option>
+                </select>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex items-center space-x-4">
+                <button onclick="switchTab('home')" class="hover:text-emerald-600 font-medium">Home</button>
+                <button onclick="switchTab('cart')" class="relative hover:text-emerald-600 font-medium">
+                    <i class="fa-solid fa-cart-shopping"></i> Cart
+                    <span id="cartCount" class="absolute -top-2 -right-3 bg-emerald-600 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">0</span>
+                </button>
+                <div id="authNav" class="flex items-center space-x-2">
+                    <button onclick="openModal('loginModal')" class="bg-emerald-600 text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-emerald-700">Login</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6">
+
+        <!-- 🏠 HOME TAB -->
+        <section id="homeTab" class="space-y-6">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-r from-emerald-600 to-teal-700 rounded-2xl p-8 text-white shadow-lg flex flex-col md:flex-row justify-between items-center">
+                <div class="space-y-4 max-w-lg">
+                    <h1 class="text-3xl md:text-4xl font-bold">Your Neighborhood Pharmacy Market</h1>
+                    <p class="text-emerald-100">Find medicines, book orders, and support local sellers instantly from your area.</p>
+                    <div class="flex bg-white rounded-lg p-1 shadow-md">
+                        <input type="text" id="searchInput" oninput="searchProducts()" placeholder="Search medicines, health items..." class="w-full px-3 text-gray-700 focus:outline-none">
+                        <button class="bg-emerald-600 text-white px-5 py-2 rounded-md hover:bg-emerald-700"><i class="fa-solid fa-search"></i></button>
+                    </div>
+                </div>
+                <div class="mt-6 md:mt-0 flex flex-col space-y-3">
+                    <button onclick="openModal('sellerRegModal')" class="bg-white text-emerald-700 px-5 py-2.5 rounded-lg font-semibold shadow hover:bg-gray-100 text-center">
+                        <i class="fa-solid fa-store mr-2"></i> Register as Seller
+                    </button>
+                    <button onclick="switchTab('admin')" class="bg-emerald-800 text-white px-5 py-2.5 rounded-lg font-semibold shadow hover:bg-emerald-900 text-center">
+                        <i class="fa-solid fa-gauge mr-2"></i> Admin / Seller Dashboard
+                    </button>
+                </div>
+            </div>
+
+            <!-- Categories -->
+            <div>
+                <h2 class="text-xl font-bold mb-4">Medicine Categories</h2>
+                <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4" id="categoryContainer">
+                    <div onclick="filterCategory('All')" class="bg-white p-4 rounded-xl shadow-sm border text-center cursor-pointer hover:border-emerald-500">
+                        <i class="fa-solid fa-border-all text-emerald-600 text-2xl mb-2"></i>
+                        <p class="text-sm font-medium">All</p>
+                    </div>
+                    <div onclick="filterCategory('Pain Relief')" class="bg-white p-4 rounded-xl shadow-sm border text-center cursor-pointer hover:border-emerald-500">
+                        <i class="fa-solid fa-tablets text-emerald-600 text-2xl mb-2"></i>
+                        <p class="text-sm font-medium">Pain Relief</p>
+                    </div>
+                    <div onclick="filterCategory('Antibiotics')" class="bg-white p-4 rounded-xl shadow-sm border text-center cursor-pointer hover:border-emerald-500">
+                        <i class="fa-solid fa-capsules text-emerald-600 text-2xl mb-2"></i>
+                        <p class="text-sm font-medium">Antibiotics</p>
+                    </div>
+                    <div onclick="filterCategory('First Aid')" class="bg-white p-4 rounded-xl shadow-sm border text-center cursor-pointer hover:border-emerald-500">
+                        <i class="fa-solid fa-kit-medical text-emerald-600 text-2xl mb-2"></i>
+                        <p class="text-sm font-medium">First Aid</p>
+                    </div>
+                    <div onclick="filterCategory('Vitamins')" class="bg-white p-4 rounded-xl shadow-sm border text-center cursor-pointer hover:border-emerald-500">
+                        <i class="fa-solid fa-carrot text-emerald-600 text-2xl mb-2"></i>
+                        <p class="text-sm font-medium">Vitamins</p>
+                    </div>
+                    <div onclick="filterCategory('Personal Care')" class="bg-white p-4 rounded-xl shadow-sm border text-center cursor-pointer hover:border-emerald-500">
+                        <i class="fa-solid fa-pump-soap text-emerald-600 text-2xl mb-2"></i>
+                        <p class="text-sm font-medium">Personal Care</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Grid -->
+            <div>
+                <h2 class="text-xl font-bold mb-4">Available Products</h2>
+                <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                    <!-- Dynamic Products Rendered Here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 🛒 CART TAB -->
+        <section id="cartTab" class="hidden space-y-6 max-w-3xl mx-auto">
+            <h2 class="text-2xl font-bold">Shopping Cart</h2>
+            <div id="cartItemsContainer" class="bg-white rounded-xl shadow p-6 space-y-4">
+                <!-- Cart items list -->
+            </div>
+            <div id="cartSummary" class="bg-white rounded-xl shadow p-6 flex justify-between items-center hidden">
+                <div>
+                    <p class="text-gray-500 text-sm">Total Amount:</p>
+                    <p id="cartTotal" class="text-2xl font-bold text-emerald-600">$0.00</p>
+                </div>
+                <button onclick="checkout()" class="bg-emerald-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-emerald-700">Place Order</button>
+            </div>
+        </section>
+
+        <!-- 👨‍💼 ADMIN / SELLER DASHBOARD TAB -->
+        <section id="adminTab" class="hidden space-y-6">
+            <div class="flex justify-between items-center">
+                <h2 class="text-2xl font-bold">Seller & Admin Dashboard</h2>
+                <button onclick="openModal('addProductModal')" class="bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-emerald-700">
+                    <i class="fa-solid fa-plus mr-1"></i> Add Product
+                </button>
+            </div>
+
+            <!-- Tabs inside Dashboard -->
+            <div class="flex space-x-4 border-b">
+                <button onclick="switchAdminSub('inventory')" id="invTabBtn" class="pb-2 border-b-2 border-emerald-600 font-semibold text-emerald-600">Inventory Management</button>
+                <button onclick="switchAdminSub('orders')" id="ordTabBtn" class="pb-2 text-gray-500 font-semibold">Sales & Orders</button>
+            </div>
+
+            <!-- Inventory Subview -->
+            <div id="inventorySub" class="bg-white rounded-xl shadow overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-100 border-b text-gray-600 text-sm">
+                            <th class="p-4">Product Name</th>
+                            <th class="p-4">Category</th>
+                            <th class="p-4">Price</th>
+                            <th class="p-4">Stock</th>
+                            <th class="p-4">Area</th>
+                            <th class="p-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTableBody">
+                        <!-- Inventory rows -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Orders Subview -->
+            <div id="ordersSub" class="hidden bg-white rounded-xl shadow overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-100 border-b text-gray-600 text-sm">
+                            <th class="p-4">Order ID</th>
+                            <th class="p-4">Items</th>
+                            <th class="p-4">Total</th>
+                            <th class="p-4">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTableBody">
+                        <!-- Orders rows -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODALS -->
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center z-50">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl relative">
+            <button onclick="closeModal('loginModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <h3 class="text-xl font-bold mb-4">User Login</h3>
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Email</label>
+                    <input type="email" id="loginEmail" required class="w-full mt-1 border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Password</label>
+                    <input type="password" id="loginPassword" required class="w-full mt-1 border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 text-white py-2 rounded-lg font-semibold hover:bg-emerald-700">Login</button>
+            </form>
+            <p class="text-sm text-center mt-4 text-gray-600">Don't have an account? <button onclick="switchToRegister()" class="text-emerald-600 font-medium">Register</button></p>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center z-50">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl relative">
+            <button onclick="closeModal('registerModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <h3 class="text-xl font-bold mb-4">User Registration</h3>
+            <form onsubmit="handleRegister(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Full Name</label>
+                    <input type="text" id="regName" required class="w-full mt-1 border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Email</label>
+                    <input type="email" id="regEmail" required class="w-full mt-1 border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Password</label>
+                    <input type="password" id="regPassword" required class="w-full mt-1 border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 text-white py-2 rounded-lg font-semibold hover:bg-emerald-700">Register</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Seller Registration Modal -->
+    <div id="sellerRegModal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center z-50">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl relative">
+            <button onclick="closeModal('sellerRegModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <h3 class="text-xl font-bold mb-4">Seller Registration</h3>
+            <form onsubmit="handleSellerRegister(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Pharmacy / Store Name</label>
+                    <input type="text" id="storeName" required class="w-full mt-1 border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Area Location</label>
+                    <select id="storeArea" class="w-full mt-1 border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="Downtown">Downtown</option>
+                        <option value="Uptown">Uptown</option>
+                        <option value="Westside">Westside</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Owner Email</label>
+                    <input type="email" id="storeEmail" required class="w-full mt-1 border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 text-white py-2 rounded-lg font-semibold hover:bg-emerald-700">Register Store</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div id="addProductModal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center z-50">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl relative">
+            <button onclick="closeModal('addProductModal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <h3 class="text-xl font-bold mb-4">Add Product to Inventory</h3>
+            <form onsubmit="handleAddProduct(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Medicine Name</label>
+                    <input type="text" id="prodName" required class="w-full mt-1 border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Category</label>
+                    <select id="prodCategory" class="w-full mt-1 border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="Pain Relief">Pain Relief</option>
+                        <option value="Antibiotics">Antibiotics</option>
+                        <option value="First Aid">First Aid</option>
+                        <option value="Vitamins">Vitamins</option>
+                        <option value="Personal Care">Personal Care</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Price ($)</label>
+                        <input type="number" step="0.01" id="prodPrice" required class="w-full mt-1 border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Stock Quantity</label>
+                        <input type="number" id="prodStock" required class="w-full mt-1 border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Area Location</label>
+                    <select id="prodArea" class="w-full mt-1 border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="Downtown">Downtown</option>
+                        <option value="Uptown">Uptown</option>
+                        <option value="Westside">Westside</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 text-white py-2 rounded-lg font-semibold hover:bg-emerald-700">Save Product</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t mt-auto py-6 text-center text-sm text-gray-500">
+        <p>&copy; 2026 LocalMed Area Market. Published on GitHub Pages.</p>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // Initial Mock Data Storage
+        let products = JSON.parse(localStorage.getItem('localmed_products')) || [
+            { id: 1, name: 'Paracetamol 500mg', category: 'Pain Relief', price: 5.99, stock: 45, area: 'Downtown' },
+            { id: 2, name: 'Amoxicillin 250mg', category: 'Antibiotics', price: 12.50, stock: 20, area: 'Uptown' },
+            { id: 3, name: 'Vitamin C 1000mg', category: 'Vitamins', price: 8.99, stock: 60, area: 'Westside' },
+            { id: 4, name: 'First Aid Bandages', category: 'First Aid', price: 3.49, stock: 100, area: 'Downtown' }
+        ];
+
+        let cart = JSON.parse(localStorage.getItem('localmed_cart')) || [];
+        let orders = JSON.parse(localStorage.getItem('localmed_orders')) || [];
+        let currentUser = JSON.parse(localStorage.getItem('localmed_user')) || null;
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts(products);
+            renderCart();
+            renderInventory();
+            renderOrders();
+            updateAuthUI();
+        });
+
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            document.getElementById('homeTab').classList.add('hidden');
+            document.getElementById('cartTab').classList.add('hidden');
+            document.getElementById('adminTab').classList.add('hidden');
+
+            if(tabId === 'home') document.getElementById('homeTab').classList.remove('hidden');
+            if(tabId === 'cart') document.getElementById('cartTab').classList.remove('hidden');
+            if(tabId === 'admin') document.getElementById('adminTab').classList.remove('hidden');
+        }
+
+        function switchAdminSub(subId) {
+            if(subId === 'inventory') {
+                document.getElementById('inventorySub').classList.remove('hidden');
+                document.getElementById('ordersSub').classList.add('hidden');
+                document.getElementById('invTabBtn').className = "pb-2 border-b-2 border-emerald-600 font-semibold text-emerald-600";
+                document.getElementById('ordTabBtn').className = "pb-2 text-gray-500 font-semibold";
+            } else {
+                document.getElementById('ordersSub').classList.remove('hidden');
+                document.getElementById('inventorySub').classList.add('hidden');
+                document.getElementById('ordTabBtn').className = "pb-2 border-b-2 border-emerald-600 font-semibold text-emerald-600";
+                document.getElementById('invTabBtn').className = "pb-2 text-gray-500 font-semibold";
+            }
+        }
+
+        // Modal Controls
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+        }
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+        function switchToRegister() {
+            closeModal('loginModal');
+            openModal('registerModal');
+        }
+
+        // Render Products
+        function renderProducts(items) {
+            const grid = document.getElementById('productGrid');
+            grid.innerHTML = '';
+            if(items.length === 0) {
+                grid.innerHTML = `<p class="col-span-full text-center text-gray-500 py-8">No products found.</p>`;
+                return;
+            }
+            items.forEach(p => {
+                grid.innerHTML += `
+                    <div class="bg-white rounded-xl shadow-sm border p-4 flex flex-col justify-between hover:shadow-md transition">
+                        <div>
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="bg-emerald-50 text-emerald-700 text-xs px-2 py-1 rounded font-medium">${p.category}</span>
+                                <span class="text-xs text-gray-500"><i class="fa-solid fa-location-dot text-red-400"></i> ${p.area}</span>
+                            </div>
+                            <h3 class="font-bold text-lg mb-1">${p.name}</h3>
+                            <p class="text-emerald-600 font-bold text-xl mb-4">$${p.price.toFixed(2)}</p>
+                        </div>
+                        <button onclick="addToCart(${p.id})" class="w-full bg-emerald-600 text-white py-2 rounded-lg text-sm font-semibold hover:bg-emerald-700">Add to Cart</button>
+                    </div>
+                `;
+            });
+        }
+
+        // Cart Logic
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            const cartItem = cart.find(item => item.id === id);
+            if(cartItem) {
+                cartItem.qty++;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+            saveCart();
+            renderCart();
+            alert('Added to cart successfully!');
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartItemsContainer');
+            const summary = document.getElementById('cartSummary');
+            const countBadge = document.getElementById('cartCount');
+            
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            countBadge.innerText = totalItems;
+
+            if(cart.length === 0) {
+                container.innerHTML = `<p class="text-center text-gray-500 py-6">Your cart is empty.</p>`;
+                summary.classList.add('hidden');
+                return;
+            }
+
+            summary.classList.remove('hidden');
+            container.innerHTML = '';
+            let total = 0;
+
+            cart.forEach((item, index) => {
+                total += item.price * item.qty;
+                container.innerHTML += `
+                    <div class="flex justify-between items-center border-b pb-4">
+                        <div>
+                            <h4 class="font-bold">${item.name}</h4>
+                            <p class="text-sm text-gray-550">$${item.price.toFixed(2)} x ${item.qty}</p>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <span class="font-bold text-emerald-600">$${(item.price * item.qty).toFixed(2)}</span>
+                            <button onclick="removeFromCart(${index})" class="text-red-500 hover:text-red-700"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('cartTotal').innerText = `$${total.toFixed(2)}`;
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            saveCart();
+            renderCart();
+        }
+
+        function checkout() {
+            const newOrder = {
+                id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
+                items: [...cart],
+                total: cart.reduce((sum, item) => sum + (item.price * item.qty), 0),
+                status: 'Processing'
+            };
+            orders.push(newOrder);
+            localStorage.setItem('localmed_orders', JSON.stringify(orders));
+            cart = [];
+            saveCart();
+            renderCart();
+            renderOrders();
+            alert('Order placed successfully!');
+            switchTab('home');
+        }
+
+        function saveCart() {
+            localStorage.setItem('localmed_cart', JSON.stringify(cart));
+        }
+
+        // Search and Filter
+        function searchProducts() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = products.filter(p => p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query));
+            renderProducts(filtered);
+        }
+
+        function filterCategory(cat) {
+            if(cat === 'All') {
+                renderProducts(products);
+            } else {
+                renderProducts(products.filter(p => p.category === cat));
+            }
+        }
+
+        function filterByArea() {
+            const area = document.getElementById('areaSelector').value;
+            if(area === 'All') {
+                renderProducts(products);
+            } else {
+                renderProducts(products.filter(p => p.area === area));
+            }
+        }
+
+        // Inventory Management
+        function handleAddProduct(e) {
+            e.preventDefault();
+            const newProd = {
+                id: Date.now(),
+                name: document.getElementById('prodName').value,
+                category: document.getElementById('prodCategory').value,
+                price: parseFloat(document.getElementById('prodPrice').value),
+                stock: parseInt(document.getElementById('prodStock').value),
+                area: document.getElementById('prodArea').value
+            };
+            products.push(newProd);
+            localStorage.setItem('localmed_products', JSON.stringify(products));
+            renderProducts(products);
+            renderInventory();
+            closeModal('addProductModal');
+            e.target.reset();
+            alert('Product added successfully!');
+        }
+
+        function renderInventory() {
+            const tbody = document.getElementById('inventoryTableBody');
+            tbody.innerHTML = '';
+            products.forEach(p => {
+                tbody.innerHTML += `
+                    <tr class="border-b text-sm">
+                        <td class="p-4 font-medium">${p.name}</td>
+                        <td class="p-4">${p.category}</td>
+                        <td class="p-4">$${p.price.toFixed(2)}</td>
+                        <td class="p-4">${p.stock}</td>
+                        <td class="p-4">${p.area}</td>
+                        <td class="p-4"><button onclick="deleteProduct(${p.id})" class="text-red-500 hover:text-red-700">Delete</button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function deleteProduct(id) {
+            products = products.filter(p => p.id !== id);
+            localStorage.setItem('localmed_products', JSON.stringify(products));
+            renderProducts(products);
+            renderInventory();
+        }
+
+        // Orders Management
+        function renderOrders() {
+            const tbody = document.getElementById('ordersTableBody');
+            tbody.innerHTML = '';
+            if(orders.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-gray-500">No orders received yet.</td></tr>`;
+                return;
+            }
+            orders.forEach(o => {
+                const itemList = o.items.map(i => `${i.name} (x${i.qty})`).join(', ');
+                tbody.innerHTML += `
+                    <tr class="border-b text-sm">
+                        <td class="p-4 font-medium">${o.id}</td>
+                        <td class="p-4">${itemList}</td>
+                        <td class="p-4">$${o.total.toFixed(2)}</td>
+                        <td class="p-4"><span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded font-semibold">${o.status}</span></td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Auth Mock Handlers
+        function handleLogin(e) {
+            e.preventDefault();
+            currentUser = { email: document.getElementById('loginEmail').value };
+            localStorage.setItem('localmed_user', JSON.stringify(currentUser));
+            closeModal('loginModal');
+            updateAuthUI();
+            alert('Logged in successfully!');
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            currentUser = { name: document.getElementById('regName').value, email: document.getElementById('regEmail').value };
+            localStorage.setItem('localmed_user', JSON.stringify(currentUser));
+            closeModal('registerModal');
+            updateAuthUI();
+            alert('Account created successfully!');
+        }
+
+        function handleSellerRegister(e) {
+            e.preventDefault();
+            alert('Store registered successfully!');
+            closeModal('sellerRegModal');
+            switchTab('admin');
+        }
+
+        function updateAuthUI() {
+            const nav = document.getElementById('authNav');
+            if(currentUser) {
+                nav.innerHTML = `<span class="text-sm font-medium text-emerald-700 hidden sm:inline"><i class="fa-solid fa-user-circle mr-1"></i>${currentUser.name || currentUser.email}</span>
+                                 <button onclick="logout()" class="text-sm text-gray-500 hover:text-red-600">Logout</button>`;
+            } else {
+                nav.innerHTML = `<button onclick="openModal('loginModal')" class="bg-emerald-600 text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-emerald-700">Login</button>`;
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('localmed_user');
+            updateAuthUI();
+            alert('Logged out.');
+        }
+    </script>
+</body>
+</html>
